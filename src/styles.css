@@ -175,7 +175,20 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 .status__title { font-size: 28px; line-height: 1.2; margin: 6px 0 8px; letter-spacing: -.015em; max-width: 80%; }
 .status__lead { color: var(--text-2); max-width: 60ch; }
 
-.action { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); }
+.action { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); position: relative; overflow: hidden; }
+.action > * { position: relative; z-index: 1; }
+/* Блик: светлая полоса периодически пробегает по блоку, привлекая внимание к нужному действию */
+.action::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%);
+  transform: translateX(-120%); animation: action-shine 3.2s ease-in-out infinite;
+}
+:root[data-theme="dark"] .action::before { background: linear-gradient(105deg, transparent 0%, rgba(255, 214, 140, .16) 50%, transparent 100%); }
+@keyframes action-shine {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+@media (prefers-reduced-motion: reduce) { .action::before { animation: none; display: none; } }
 .action__icon { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: var(--card); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
 .action__body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 .action__text { flex: 1 1 240px; min-width: 0; font-size: 13px; line-height: 1.4; }
@@ -363,17 +376,7 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 .tabbar__icon { position: relative; width: 24px; height: 24px; }
 .tabbar__icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar__badge { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #d97706; box-shadow: 0 0 0 2px var(--card); }
-/* Пульсирующее кольцо: «здесь нужно ваше внимание» */
-.tabbar__badge::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; background: #d97706;
-  animation: badge-pulse 1.6s ease-out infinite;
-}
-@keyframes badge-pulse {
-  0%   { transform: scale(1); opacity: .7; }
-  70%  { transform: scale(3); opacity: 0; }
-  100% { transform: scale(3); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .tabbar__badge::after { animation: none; display: none; } }
+
 
 /* ---------- Планшет ---------- */
 @media (max-width: 1020px) {
