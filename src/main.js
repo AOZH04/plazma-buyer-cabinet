@@ -1,0 +1,107 @@
+import { createApp, ref, computed, onMounted, watch } from 'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js';
+import {
+  SCENARIOS, PAYMENT_STATUSES, PENDING_ITEM_LABELS,
+  findScenario, stepStates, DEFAULT_SCENARIO,
+} from './statuses.js';
+import { formatMoney, formatQty, plural } from './format.js';
+
+// Учебный PDF лежит в репозитории рядом с приложением.
+// Путь относительный, чтобы работало и локально, и на GitHub Pages в подпапке.
+const INVOICE_URL = 'invoice/invoice-demo.pdf';
+
+function readScenarioFromUrl() {
+  const key = new URLSearchParams(location.search).get('state');
+  return findScenario(key).key;
+}
+
+// Проверка учебных данных: цена × количество = сумма строки,
+// сумма строк = итог заявки. Ошибки показываем в консоли и в интерфейсе.
+function validateOrder(order) {
+  const problems = [];
+  let sum = 0;
+  for (const it of order.items) {
+    if (it.status !== 'matched') continue;
+    if (it.unitPriceKopecks * it.quantity !== it.lineTotalKopecks) {
+      problems.push(`Позиция ${it.id}: цена × количество не равно сумме строки`);
+    }
+    sum += it.lineTotalKopecks;
+  }
+  if (sum !== order.totalKopecks) {
+    problems.push(`Сумма строк (${sum}) не совпадает с итогом заявки (${order.totalKopecks})`);
+  }
+  const matched = order.items.filter((i) => i.status === 'matched').length;
+  if (matched !== order.processedCount || order.items.length !== order.totalCount) {
+    problems.push('Количество подобранных позиций не совпадает с processedCount/totalCount');
+  }
+  problems.forEach((p) => console.warn('[order]', p));
+  return { problems, sum };
+}
+
+createApp({
+  setup() {
+    const order = ref(null);
+    const loadError = ref('');
+    const scenarioKey = ref(readScenarioFromUrl());
+    const payerOpen = ref(false);
+
+    onMounted(async () => {
+      try {
+        const res = await fetch('data/order.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        order.value = await res.json();
+      } catch (e) {
+        loadError.value = 'Не удалось загрузить данные заявки. Обновите страницу.';
+        console.error(e);
+      }
+    });
+
+    watch(scenarioKey, (key) => {
+      const url = new URL(location.href);
+      if (key === DEFAULT_SCENARIO) url.searchParams.delete('state');
+      else url.searchParams.set('state', key);
+      history.replaceState(null, '', url);
+    });
+
+    const scenario = computed(() => findScenario(scenarioKey.value));
+    const steps = computed(() => stepStates(scenario.value));
+    const payment = computed(() => PAYMENT_STATUSES[scenario.value.payment]);
+    const pendingLabel = computed(() => PENDING_ITEM_LABELS[scenario.value.pending]);
+
+    const check = computed(() => (order.value ? validateOrder(order.value) : { problems: [], sum: 0 }));
+
+    // Позиции с учётом сценария: в сценарии «Заявка получена» предложений ещё нет.
+    const items = computed(() => {
+      if (!order.value) return [];
+      return order.value.items.map((it) => {
+        const offered = scenario.value.items === 'data' && it.status === 'matched';
+        return { ...it, offered };
+      });
+    });
+
+    const offeredItems = computed(() => items.value.filter((i) => i.offered));
+    const pendingItems = computed(() => items.value.filter((i) => !i.offered));
+    const totalKopecks = computed(() => offeredItems.value.reduce((s, i) => s + i.lineTotalKopecks, 0));
+
+    const invoiceAvailable = computed(() => scenario.value.invoice !== 'none');
+
+    function go(key) {
+      scenarioKey.value = key;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onActionButton(btn) {
+      if (btn.download) {
+        document.getElementById('invoice-link')?.click();
+        return;
+      }
+      if (btn.goTo) go(btn.goTo);
+    }
+
+    return {
+      order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
+      items, offeredItems, pendingItems, totalKopecks, check,
+      invoiceAvailable, payerOpen, SCENARIOS, INVOICE_URL,
+      formatMoney, formatQty, plural, go, onActionButton,
+    };
+  },
+}).mount('#app');
