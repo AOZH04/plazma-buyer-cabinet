@@ -141,7 +141,6 @@ python -m http.server 8080
 2. В репозитории: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
    ветка `main`, папка `/ (root)`, **Save**.
 3. Через 1–2 минуты сайт доступен по адресу `https://<логин>.github.io/<репозиторий>/`.
-4. Файл `.nojekyll` отключает обработку Jekyll, чтобы файлы отдавались как есть.
 
 Все пути в проекте относительные, поэтому сайт работает и в подпапке GitHub Pages, и локально.
 
