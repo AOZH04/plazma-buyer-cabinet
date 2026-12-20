@@ -118,9 +118,18 @@ createApp({
       const top = el.getBoundingClientRect().top + window.scrollY - bar - 12;
       window.scrollTo({ top, behavior: 'smooth' });
       activeSection.value = id;
+      // Подсветить блок, к которому прокрутили, чтобы было видно, куда смотреть.
+      const distance = Math.abs(window.scrollY - top);
+      setTimeout(() => flash(el), Math.min(700, 150 + distance / 4));
       lockUntil = Date.now() + 900; // не перебивать выбор, пока идёт плавная прокрутка
     }
     let lockUntil = 0;
+    function flash(el) {
+      el.classList.remove('card--flash');
+      void el.offsetWidth; // перезапуск анимации при повторном нажатии
+      el.classList.add('card--flash');
+      el.addEventListener('animationend', () => el.classList.remove('card--flash'), { once: true });
+    }
     function updateActive() {
       if (Date.now() < lockUntil) return;
       // На широком экране правая колонка закреплена и видна всегда,

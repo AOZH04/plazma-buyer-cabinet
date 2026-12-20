@@ -320,6 +320,17 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 
 .footer { margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; position: relative; }
 
+/* Подсветка блока после перехода из нижней навигации */
+.card--flash { animation: card-flash 1.4s ease-out; }
+@keyframes card-flash {
+  0%   { box-shadow: 0 0 0 0 var(--accent-text), var(--shadow); transform: scale(1); }
+  18%  { box-shadow: 0 0 0 3px var(--accent-text), 0 0 0 10px var(--accent-soft), var(--shadow); transform: scale(1.01); }
+  45%  { box-shadow: 0 0 0 3px var(--accent-text), 0 0 0 10px var(--accent-soft), var(--shadow); transform: scale(1); }
+  100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, var(--shadow); }
+}
+
+@keyframes card-flash-static { 0% { box-shadow: 0 0 0 3px var(--accent-text), var(--shadow); } 100% { box-shadow: var(--shadow); } }
+
 /* ---------- Нижняя навигация ---------- */
 .tabbar {
   position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
@@ -418,4 +429,5 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
+  .card--flash { animation: card-flash-static 1.2s steps(1); }
 }
