@@ -106,11 +106,13 @@
             <div v-if="scenario.action" class="action" role="note">
               <div class="action__icon" aria-hidden="true">!</div>
               <div class="action__body">
-                <div class="action__title">{{ scenario.action.title }}</div>
-                <p>{{ scenario.action.text }}</p>
+                <div class="action__text">
+                  <div class="action__title">{{ scenario.action.title }}</div>
+                  <p>{{ scenario.action.text }}</p>
+                </div>
                 <div class="action__buttons">
                   <button v-for="b in scenario.action.buttons" :key="b.label" type="button"
-                          class="btn" :class="b.primary ? 'btn--primary' : 'btn--ghost'"
+                          class="btn btn--sm" :class="b.primary ? 'btn--primary' : 'btn--ghost'"
                           @click="onActionButton(b)">{{ b.label }}</button>
                 </div>
               </div>
