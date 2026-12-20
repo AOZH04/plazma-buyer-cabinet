@@ -283,7 +283,8 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 }
 .item__offer--pending { background: var(--pending-plate); }
 .pending-chip { font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 2px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
-/* Анимация ожидания для позиции, которую ещё подбирают */
+/* Анимация ожидания для позиции, которую ещё подбирают (спокойный бирюзовый, а не предупреждающий жёлтый) */
+.pending-chip--wait { color: var(--accent-text); background: var(--accent-soft); }
 .dots { display: inline-flex; gap: 3px; }
 .dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: dot-bounce 1.2s ease-in-out infinite; }
 .dots i:nth-child(2) { animation-delay: .15s; }
@@ -291,10 +292,10 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 @keyframes dot-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-3px); opacity: 1; } }
 .item--waiting { background-size: 22.6px 22.6px; animation: hatch-move 1.6s linear infinite; }
 @keyframes hatch-move { from { background-position: 0 0; } to { background-position: 22.6px 0; } }
-/* Мерцание фона: мягкая тёплая подсветка то появляется, то гаснет */
+/* Мерцание фона: мягкая бирюзовая подсветка то появляется, то гаснет */
 .item--waiting::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
-  background: var(--warn-soft); animation: wait-glow 2.2s ease-in-out infinite;
+  background: var(--accent-soft); animation: wait-glow 2.2s ease-in-out infinite;
 }
 @keyframes wait-glow { 0%, 100% { opacity: 0; } 50% { opacity: .75; } }
 @media (prefers-reduced-motion: reduce) { .dots i, .item--waiting, .item--waiting::after { animation: none; } }
