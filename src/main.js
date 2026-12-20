@@ -59,7 +59,6 @@ createApp({
         const res = await fetch('data/order.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         order.value = await res.json();
-        revealActiveChip();
         hideBoot();
       } catch (e) {
         loadError.value = 'Не удалось загрузить данные заявки. Обновите страницу.';
@@ -68,14 +67,7 @@ createApp({
       }
     });
 
-    // На телефоне чипы демо-панели прокручиваются горизонтально: показываем выбранный.
-    function revealActiveChip() {
-      nextTick(() => document.querySelector('.chip--active')
-        ?.scrollIntoView({ block: 'nearest', inline: 'center' }));
-    }
-
     watch(scenarioKey, (key) => {
-      revealActiveChip();
       const url = new URL(location.href);
       if (key === DEFAULT_SCENARIO) url.searchParams.delete('state');
       else url.searchParams.set('state', key);
@@ -122,7 +114,8 @@ createApp({
       const el = document.getElementById(id);
       if (!el) return;
       if (id === 'payer') payerOpen.value = true;
-      const top = el.getBoundingClientRect().top + window.scrollY - 16;
+      const bar = document.querySelector('.stepbar')?.offsetHeight || 0;
+      const top = el.getBoundingClientRect().top + window.scrollY - bar - 12;
       window.scrollTo({ top, behavior: 'smooth' });
       activeSection.value = id;
       lockUntil = Date.now() + 900; // не перебивать выбор, пока идёт плавная прокрутка
@@ -135,7 +128,7 @@ createApp({
       const wide = window.matchMedia('(min-width: 1021px)').matches;
       const sections = wide ? NAV.filter((n) => n.id === 'status' || n.id === 'items') : NAV;
       // Активный раздел — последний, чей верх прошёл треть экрана.
-      const line = window.innerHeight / 3;
+      const line = (document.querySelector('.stepbar')?.offsetHeight || 0) + window.innerHeight / 4;
       // Порядок блоков на телефоне отличается от порядка в разметке,
       // поэтому берём раздел, чей верх ближе всего сверху к линии.
       let current = sections[0].id;
@@ -200,6 +193,28 @@ createApp({
       copiedTimer = setTimeout(() => { copied.value = false; }, 2000);
     }
 
+    // Панель этапов: переключение состояний (демо).
+    const scenarioIndex = computed(() => SCENARIOS.findIndex((x) => x.key === scenario.value.key));
+    function shiftScenario(d) {
+      const i = Math.min(SCENARIOS.length - 1, Math.max(0, scenarioIndex.value + d));
+      scenarioKey.value = SCENARIOS[i].key;
+    }
+    function goStep(stepKey) {
+      // У этапа «Согласование» два состояния: «нужно решение» и «ожидает оплаты». Повторное нажатие переключает их.
+      if (stepKey === 'agreement' && scenarioKey.value === 'agreement') { scenarioKey.value = 'awaiting_payment'; return; }
+      scenarioKey.value = SCENARIOS.find((x) => x.step === stepKey && !x.stepDone)?.key
+        || SCENARIOS.find((x) => x.step === stepKey).key;
+    }
+    const stepCaption = computed(() => {
+      const sc = scenario.value;
+      if (sc.cancelled) return 'Заявка отменена';
+      if (sc.payment === 'awaiting') return 'Согласовано · ждём оплату';
+      const cur = steps.value.find((x) => x.state === 'current') || steps.value[steps.value.length - 1];
+      if (cur.key === 'matching') return `${cur.title} · ${offeredItems.value.length} из ${items.value.length}`;
+      if (cur.key === 'agreement') return `${cur.title} · нужно ваше решение`;
+      return cur.title;
+    });
+
     function go(key) {
       scenarioKey.value = key;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -217,7 +232,7 @@ createApp({
       order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
       items, offeredItems, pendingItems, pendingIds, totalKopecks, check,
       invoiceAvailable, payerOpen, SCENARIOS, INVOICE_URL,
-      NAV, activeSection, navBadge, scrollToSection, copied, copyNumber, theme, toggleTheme,
+      NAV, activeSection, scenarioIndex, shiftScenario, goStep, stepCaption, navBadge, scrollToSection, copied, copyNumber, theme, toggleTheme,
       formatMoney, formatQty, plural, go, onActionButton,
     };
   },
