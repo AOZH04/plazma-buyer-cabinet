@@ -113,18 +113,25 @@ createApp({
       const top = el.getBoundingClientRect().top + window.scrollY - 16;
       window.scrollTo({ top, behavior: 'smooth' });
       activeSection.value = id;
+      lockUntil = Date.now() + 900; // не перебивать выбор, пока идёт плавная прокрутка
     }
+    let lockUntil = 0;
     function updateActive() {
+      if (Date.now() < lockUntil) return;
+      // На широком экране правая колонка закреплена и видна всегда,
+      // поэтому по прокрутке переключаем только разделы основной колонки.
+      const wide = window.matchMedia('(min-width: 1021px)').matches;
+      const sections = wide ? NAV.filter((n) => n.id === 'status' || n.id === 'items') : NAV;
       // Активный раздел — последний, чей верх прошёл треть экрана.
       const line = window.innerHeight / 3;
-      let current = NAV[0].id;
-      for (const n of NAV) {
+      let current = sections[0].id;
+      for (const n of sections) {
         const el = document.getElementById(n.id);
         if (el && el.getBoundingClientRect().top <= line) current = n.id;
       }
       if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
         // В самом низу страницы подсвечиваем последний видимый раздел.
-        const last = [...NAV].reverse().find((n) => {
+        const last = [...sections].reverse().find((n) => {
           const r = document.getElementById(n.id)?.getBoundingClientRect();
           return r && r.top < window.innerHeight && r.bottom > 0;
         });
