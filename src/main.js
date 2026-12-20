@@ -37,6 +37,16 @@ function validateOrder(order) {
   return { problems, sum };
 }
 
+// Убрать экран загрузки плавно, после того как заявка отрисована.
+function hideBoot() {
+  const boot = document.getElementById('boot');
+  if (!boot) return;
+  requestAnimationFrame(() => {
+    boot.classList.add('boot--hide');
+    setTimeout(() => boot.remove(), 350);
+  });
+}
+
 createApp({
   setup() {
     const order = ref(null);
@@ -46,12 +56,14 @@ createApp({
 
     onMounted(async () => {
       try {
-        const res = await fetch('data/order.json', { cache: 'no-store' });
+        const res = await fetch('data/order.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         order.value = await res.json();
         revealActiveChip();
+        hideBoot();
       } catch (e) {
         loadError.value = 'Не удалось загрузить данные заявки. Обновите страницу.';
+        hideBoot();
         console.error(e);
       }
     });
