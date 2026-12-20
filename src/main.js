@@ -1,4 +1,4 @@
-import { createApp, ref, computed, onMounted, watch } from 'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js';
+import { createApp, ref, computed, onMounted, watch, nextTick } from 'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js';
 import {
   SCENARIOS, PAYMENT_STATUSES, PENDING_ITEM_LABELS,
   findScenario, stepStates, DEFAULT_SCENARIO,
@@ -49,13 +49,21 @@ createApp({
         const res = await fetch('data/order.json', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         order.value = await res.json();
+        revealActiveChip();
       } catch (e) {
         loadError.value = 'Не удалось загрузить данные заявки. Обновите страницу.';
         console.error(e);
       }
     });
 
+    // На телефоне чипы демо-панели прокручиваются горизонтально: показываем выбранный.
+    function revealActiveChip() {
+      nextTick(() => document.querySelector('.chip--active')
+        ?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+    }
+
     watch(scenarioKey, (key) => {
+      revealActiveChip();
       const url = new URL(location.href);
       if (key === DEFAULT_SCENARIO) url.searchParams.delete('state');
       else url.searchParams.set('state', key);
