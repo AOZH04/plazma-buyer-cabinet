@@ -94,7 +94,7 @@ export const SCENARIOS = [
       title: 'Нужно ваше решение',
       text: 'Подтвердить 9 позиций сейчас или дождаться подбора №10.',
       buttons: [
-        { label: 'Подтвердить 9 позиций', primary: true, goTo: 'awaiting_payment' },
+        { label: 'Подтвердить', primary: true, goTo: 'awaiting_payment' },
         { label: 'Ждать подбор', goTo: 'matching' },
       ],
     },
