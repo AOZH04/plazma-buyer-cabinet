@@ -77,20 +77,6 @@
 </script>
 <div id="app" v-cloak>
 
-  <!-- Демо-панель: переключение состояний заявки -->
-  <aside class="demo" aria-label="Демо-режим">
-    <div class="wrap demo__inner">
-      <div class="demo__title">Демо: состояние заявки</div>
-      <div class="demo__chips" role="radiogroup" aria-label="Состояние заявки">
-        <button v-for="s in SCENARIOS" :key="s.key" type="button" role="radio"
-                class="chip" :class="{ 'chip--active': s.key === scenarioKey }"
-                :aria-checked="s.key === scenarioKey" @click="go(s.key)">
-          {{ s.label }}<small v-if="s.hint"> · {{ s.hint }}</small>
-        </button>
-      </div>
-    </div>
-  </aside>
-
   <header class="topbar">
     <div class="wrap topbar__inner">
       <div class="brand">
@@ -113,6 +99,34 @@
       </div>
     </div>
   </header>
+
+  <!-- Этапы обработки: закреплены под шапкой. Нажатие на этап или стрелки переключают состояние заявки (демо) -->
+  <nav class="stepbar" v-if="order" aria-label="Этапы обработки заявки">
+    <div class="wrap stepbar__inner">
+      <button type="button" class="stepbar__nav" :disabled="scenarioIndex === 0" @click="shiftScenario(-1)"
+              aria-label="Предыдущее состояние" title="Предыдущее состояние">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>
+      </button>
+      <ol class="psteps" :class="{ 'psteps--cancelled': scenario.cancelled }">
+        <li v-for="(s, i) in steps" :key="s.key" class="pstep"
+            :class="['pstep--' + s.state, { 'pstep--wait': s.key === 'assembling' && scenario.payment === 'awaiting' }]">
+          <button type="button" @click="goStep(s.key)" :aria-current="s.state === 'current' ? 'step' : null"
+                  :title="'Показать состояние: ' + s.title">
+            <span class="pstep__dot" aria-hidden="true">
+              <template v-if="s.state === 'done'">✓</template>
+              <template v-else>{{ i + 1 }}</template>
+            </span>
+            <span class="pstep__title">{{ s.title }}</span>
+          </button>
+        </li>
+      </ol>
+      <button type="button" class="stepbar__nav" :disabled="scenarioIndex === SCENARIOS.length - 1" @click="shiftScenario(1)"
+              aria-label="Следующее состояние" title="Следующее состояние">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="wrap stepbar__caption" aria-live="polite">{{ stepCaption }}</div>
+  </nav>
 
   <main class="wrap main">
     <!-- Фоновый декор страницы -->
@@ -164,34 +178,6 @@
               <div class="next__label">Что дальше</div>
               <p>{{ scenario.next }}</p>
             </div>
-          </section>
-
-          <!-- Этапы обработки (отдельно от оплаты) -->
-          <section class="card" aria-labelledby="steps-title">
-            <div class="card__head">
-              <h2 id="steps-title">Этапы</h2>
-              <span class="pill" :class="'pill--' + payment.tone">Оплата: {{ payment.title.toLowerCase() }}</span>
-            </div>
-            <ol class="steps" :class="{ 'steps--cancelled': scenario.cancelled }">
-              <li v-for="(s, i) in steps" :key="s.key" class="step" :class="'step--' + s.state"
-                  :aria-current="s.state === 'current' ? 'step' : null">
-                <span class="step__dot" aria-hidden="true">
-                  <template v-if="s.state === 'done'">✓</template>
-                  <template v-else>{{ i + 1 }}</template>
-                </span>
-                <span class="step__text">
-                  <span class="step__title">{{ s.title }}</span>
-                  <span class="step__state" v-if="s.state === 'current'">
-                    <template v-if="s.key === 'matching'">сейчас · {{ offeredItems.length }} из {{ items.length }}</template>
-                    <template v-else-if="s.key === 'agreement'">ваше решение</template>
-                    <template v-else>сейчас</template>
-                  </span>
-                  <span class="step__state step__state--wait"
-                        v-else-if="s.key === 'assembling' && scenario.payment === 'awaiting'">после оплаты</span>
-                </span>
-              </li>
-            </ol>
-            <p v-if="scenario.cancelled" class="muted small steps-note">Обработка остановлена.</p>
           </section>
 
           <!-- Товары -->
