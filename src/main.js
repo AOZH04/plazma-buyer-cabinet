@@ -1,4 +1,4 @@
-import { createApp, ref, computed, onMounted, watch, nextTick } from 'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js';
+import { createApp, ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js';
 import {
   SCENARIOS, PAYMENT_STATUSES, PENDING_ITEM_LABELS,
   findScenario, stepStates, DEFAULT_SCENARIO,
@@ -88,9 +88,52 @@ createApp({
 
     const offeredItems = computed(() => items.value.filter((i) => i.offered));
     const pendingItems = computed(() => items.value.filter((i) => !i.offered));
+    const pendingIds = computed(() => pendingItems.value.map((i) => i.id).join(', №'));
     const totalKopecks = computed(() => offeredItems.value.reduce((s, i) => s + i.lineTotalKopecks, 0));
 
     const invoiceAvailable = computed(() => scenario.value.invoice !== 'none');
+
+    // Нижняя навигация: разделы страницы и подсветка текущего при прокрутке.
+    const NAV = [
+      { id: 'status', label: 'Статус', icon: 'status' },
+      { id: 'items', label: 'Товары', icon: 'items' },
+      { id: 'invoice', label: 'Счёт', icon: 'invoice' },
+      { id: 'payer', label: 'Реквизиты', icon: 'payer' },
+    ];
+    const activeSection = ref('status');
+    function navBadge(id) {
+      if (id === 'status') return !!scenario.value.action;
+      if (id === 'invoice') return scenario.value.payment === 'awaiting';
+      return false;
+    }
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'payer') payerOpen.value = true;
+      const top = el.getBoundingClientRect().top + window.scrollY - 16;
+      window.scrollTo({ top, behavior: 'smooth' });
+      activeSection.value = id;
+    }
+    function updateActive() {
+      // Активный раздел — последний, чей верх прошёл треть экрана.
+      const line = window.innerHeight / 3;
+      let current = NAV[0].id;
+      for (const n of NAV) {
+        const el = document.getElementById(n.id);
+        if (el && el.getBoundingClientRect().top <= line) current = n.id;
+      }
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+        // В самом низу страницы подсвечиваем последний видимый раздел.
+        const last = [...NAV].reverse().find((n) => {
+          const r = document.getElementById(n.id)?.getBoundingClientRect();
+          return r && r.top < window.innerHeight && r.bottom > 0;
+        });
+        if (last) current = last.id;
+      }
+      activeSection.value = current;
+    }
+    onMounted(() => window.addEventListener('scroll', updateActive, { passive: true }));
+    onBeforeUnmount(() => window.removeEventListener('scroll', updateActive));
 
     function go(key) {
       scenarioKey.value = key;
@@ -107,8 +150,9 @@ createApp({
 
     return {
       order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
-      items, offeredItems, pendingItems, totalKopecks, check,
+      items, offeredItems, pendingItems, pendingIds, totalKopecks, check,
       invoiceAvailable, payerOpen, SCENARIOS, INVOICE_URL,
+      NAV, activeSection, navBadge, scrollToSection,
       formatMoney, formatQty, plural, go, onActionButton,
     };
   },
