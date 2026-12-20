@@ -79,6 +79,8 @@ createApp({
     const steps = computed(() => stepStates(scenario.value));
     const payment = computed(() => PAYMENT_STATUSES[scenario.value.payment]);
     const pendingLabel = computed(() => PENDING_ITEM_LABELS[scenario.value.pending]);
+    // Позиция ещё в работе (ждёт подбора / ищем у поставщиков) — показываем анимацию ожидания
+    const isWaiting = computed(() => ['waiting', 'searching'].includes(scenario.value.pending));
 
     const check = computed(() => (order.value ? validateOrder(order.value) : { problems: [], sum: 0 }));
 
@@ -241,7 +243,7 @@ createApp({
 
     return {
       order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
-      items, offeredItems, pendingItems, pendingIds, totalKopecks, check,
+      items, offeredItems, pendingItems, isWaiting, pendingIds, totalKopecks, check,
       invoiceAvailable, payerOpen, itemsOpen, SCENARIOS, INVOICE_URL,
       NAV, activeSection, scenarioIndex, shiftScenario, goStep, stepCaption, navBadge, scrollToSection, copied, copyNumber, theme, toggleTheme,
       formatMoney, formatQty, plural, go, onActionButton,
