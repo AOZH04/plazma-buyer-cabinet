@@ -208,7 +208,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h10v8h-10zM13.5 10.5h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
                     {{ it.shippingEta }}
                   </span>
-                  <span v-else-if="!it.offered" class="pending-chip">{{ pendingLabel.chip }}<span v-if="isWaiting" class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+                  <span v-else-if="!it.offered" class="pending-chip" :class="{ 'pending-chip--wait': isWaiting }">{{ pendingLabel.chip }}<span v-if="isWaiting" class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
 
                 <div class="item__pair">
