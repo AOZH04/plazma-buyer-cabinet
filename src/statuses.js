@@ -50,7 +50,7 @@ export const PENDING_ITEM_LABELS = {
 
 // mode позиций:
 //   'none'    — ни одна позиция ещё не подобрана (видим только исходную заявку);
-//   'data'    — позиции как в учебных данных (9 подобраны, 1 ожидает).
+//   'data'    — позиции как в данных задания (9 подобраны, 1 ожидает).
 export const SCENARIOS = [
   {
     key: 'received',
@@ -68,7 +68,7 @@ export const SCENARIOS = [
   {
     key: 'matching',
     label: 'Подбор: 9 из 10',
-    hint: 'учебные данные',
+    hint: 'исходные данные',
     step: 'matching',
     payment: 'unpaid',
     items: 'data',

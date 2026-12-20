@@ -5,7 +5,7 @@ import {
 } from './statuses.js';
 import { formatMoney, formatQty, plural } from './format.js';
 
-// Учебный PDF лежит в репозитории рядом с приложением.
+// PDF-счёт из материалов задания лежит в репозитории рядом с приложением.
 // Путь относительный, чтобы работало и локально, и на GitHub Pages в подпапке.
 const INVOICE_URL = 'invoice/invoice-demo.pdf';
 
@@ -14,7 +14,7 @@ function readScenarioFromUrl() {
   return findScenario(key).key;
 }
 
-// Проверка учебных данных: цена × количество = сумма строки,
+// Проверка данных заявки: цена × количество = сумма строки,
 // сумма строк = итог заявки. Ошибки показываем в консоли и в интерфейсе.
 function validateOrder(order) {
   const problems = [];
