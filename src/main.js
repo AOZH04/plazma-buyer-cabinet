@@ -53,6 +53,7 @@ createApp({
     const loadError = ref('');
     const scenarioKey = ref(readScenarioFromUrl());
     const payerOpen = ref(false);
+    const itemsOpen = ref(false); // на телефоне список товаров свёрнут, на компьютере всегда открыт
 
     onMounted(async () => {
       try {
@@ -114,6 +115,7 @@ createApp({
       const el = document.getElementById(id);
       if (!el) return;
       if (id === 'payer') payerOpen.value = true;
+      if (id === 'items') itemsOpen.value = true;
       const bar = document.querySelector('.stepbar')?.offsetHeight || 0;
       const top = el.getBoundingClientRect().top + window.scrollY - bar - 12;
       window.scrollTo({ top, behavior: 'smooth' });
@@ -240,7 +242,7 @@ createApp({
     return {
       order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
       items, offeredItems, pendingItems, pendingIds, totalKopecks, check,
-      invoiceAvailable, payerOpen, SCENARIOS, INVOICE_URL,
+      invoiceAvailable, payerOpen, itemsOpen, SCENARIOS, INVOICE_URL,
       NAV, activeSection, scenarioIndex, shiftScenario, goStep, stepCaption, navBadge, scrollToSection, copied, copyNumber, theme, toggleTheme,
       formatMoney, formatQty, plural, go, onActionButton,
     };

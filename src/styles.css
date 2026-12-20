@@ -298,7 +298,9 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
 .file__meta { font-size: 12px; color: var(--muted); }
 
 .payer__toggle { all: unset; display: flex; justify-content: space-between; align-items: center; width: 100%; cursor: default; }
-.payer__chev { display: none; }
+.chev { display: none; }
+.items-head { cursor: default; }
+.items-head__right { display: inline-flex; align-items: center; gap: 10px; }
 .payer__name { font-weight: 600; margin-top: 10px; }
 .payer__list { margin: 10px 0; display: grid; gap: 6px; font-size: 14px; }
 .payer__list div { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
@@ -409,10 +411,22 @@ body, .card, .topbar, .tabbar, .item, .item__offer, .btn { transition: backgroun
   .totals__note { max-width: none; }
 
   .payer__toggle { cursor: pointer; }
-  .payer__chev { display: inline; color: var(--muted); transition: transform .2s; }
-  .payer__toggle[aria-expanded="true"] .payer__chev { transform: rotate(180deg); }
+  /* Раскрывающиеся блоки на телефоне: крупная круглая стрелка */
+  .chev {
+    display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-text); transition: transform .25s;
+  }
+  .chev svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .payer__toggle[aria-expanded="true"] .chev, .items-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
   .payer__list { display: none; }
   .payer__list--open { display: grid; }
+
+  /* Товары свёрнуты: видны заголовок, прогресс и итог; список раскрывается по стрелке */
+  .items-head { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .items-head:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 4px; border-radius: 8px; }
+  .items-card:not(.items-card--open) .items,
+  .items-card:not(.items-card--open) .items-hint { display: none; }
+  .items-card:not(.items-card--open) .totals { margin-top: 4px; }
 
   /* Таб-бар во всю ширину, как в приложениях */
   body { padding-bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
