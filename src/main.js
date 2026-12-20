@@ -146,6 +146,24 @@ createApp({
     onMounted(() => window.addEventListener('scroll', updateActive, { passive: true }));
     onBeforeUnmount(() => window.removeEventListener('scroll', updateActive));
 
+    // Тема: светлая/тёмная. По умолчанию — как в системе; выбор пользователя запоминаем.
+    const theme = ref(document.documentElement.getAttribute('data-theme') || 'light');
+    function applyTheme(t) {
+      theme.value = t;
+      document.documentElement.setAttribute('data-theme', t);
+    }
+    function toggleTheme() {
+      const next = theme.value === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('theme', next); } catch { /* хранилище недоступно */ }
+    }
+    const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
+    systemDark?.addEventListener?.('change', (e) => {
+      let saved = null;
+      try { saved = localStorage.getItem('theme'); } catch { /* ignore */ }
+      if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+    });
+
     // Копирование номера заявки в буфер обмена.
     const copied = ref(false);
     let copiedTimer = null;
@@ -187,7 +205,7 @@ createApp({
       order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
       items, offeredItems, pendingItems, pendingIds, totalKopecks, check,
       invoiceAvailable, payerOpen, SCENARIOS, INVOICE_URL,
-      NAV, activeSection, navBadge, scrollToSection, copied, copyNumber,
+      NAV, activeSection, navBadge, scrollToSection, copied, copyNumber, theme, toggleTheme,
       formatMoney, formatQty, plural, go, onActionButton,
     };
   },
