@@ -165,9 +165,9 @@ p { margin: 0; }
 .item__client { padding: 10px 2px; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
 .label--accent { color: var(--accent); }
-.item__client-name { color: #475569; overflow-wrap: anywhere; }
+.item__client-name { color: #475569; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .item__offer { padding: 10px 12px; border-radius: 10px; background: #fff; flex: 1; }
-.item__offer-name { font-weight: 600; overflow-wrap: anywhere; line-height: 1.4; }
+.item__offer-name { font-weight: 600; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; line-height: 1.4; }
 .item__sku { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .item__foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
 .item__calc { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
