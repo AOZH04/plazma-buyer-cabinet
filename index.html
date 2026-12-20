@@ -76,9 +76,6 @@
 
           <!-- Статус: что происходит и что делать -->
           <section id="status" class="card status" :class="{ 'status--cancelled': scenario.cancelled }" aria-labelledby="status-title">
-            <svg class="decor decor--dots" viewBox="0 0 132 84" aria-hidden="true">
-              <g><circle v-for="n in 40" :key="n" :cx="6 + ((n - 1) % 10) * 13.333" :cy="6 + Math.floor((n - 1) / 10) * 24" r="2.2" /></g>
-            </svg>
             <svg class="decor decor--arc" viewBox="0 0 200 200" aria-hidden="true">
               <circle cx="200" cy="0" r="120" /><circle cx="200" cy="0" r="160" /><circle cx="200" cy="0" r="196" />
             </svg>
