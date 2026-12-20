@@ -161,18 +161,21 @@
                   <span v-else-if="!it.offered" class="pending-chip">{{ pendingLabel.chip }}</span>
                 </div>
 
-                <div class="item__client">
-                  <span class="label">В заявке</span>
-                  <span class="item__client-name">{{ it.clientName }}</span>
-                </div>
-
-                <div v-if="it.offered" class="item__offer">
-                  <span class="label label--accent">Предлагаем</span>
-                  <span class="item__offer-name">{{ it.supplierName }}</span>
-                  <span class="item__sku">Артикул {{ it.supplierSku }}</span>
-                </div>
-                <div v-else class="item__offer item__offer--pending">
-                  <span class="item__pending-text">{{ pendingLabel.text || 'Предложения нет' }}</span>
+                <div class="item__pair">
+                  <div class="item__client">
+                    <span class="label">В заявке</span>
+                    <span class="item__client-name">{{ it.clientName }}</span>
+                  </div>
+                  <svg class="item__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+                  <div v-if="it.offered" class="item__offer">
+                    <span class="label label--accent">Предлагаем</span>
+                    <span class="item__offer-name">{{ it.supplierName }}</span>
+                    <span class="item__sku">Артикул {{ it.supplierSku }}</span>
+                  </div>
+                  <div v-else class="item__offer item__offer--pending">
+                    <span class="label">Предлагаем</span>
+                    <span class="item__pending-text">{{ pendingLabel.text || 'Предложения нет' }}</span>
+                  </div>
                 </div>
 
                 <div class="item__foot">
