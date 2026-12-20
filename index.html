@@ -150,49 +150,41 @@
             </div>
             <p class="items-hint">Названия в заявке и у поставщика могут отличаться — это одна позиция.</p>
 
-            <div class="items" role="table" aria-label="Позиции заявки">
-              <div class="items__head" role="row">
-                <span role="columnheader">№</span>
-                <span role="columnheader">Позиция</span>
-                <span role="columnheader" class="num">Кол-во</span>
-                <span role="columnheader" class="num">Цена</span>
-                <span role="columnheader" class="num">Сумма</span>
-                <span role="columnheader">Отгрузка</span>
-              </div>
-
-              <div v-for="it in items" :key="it.id" class="item" :class="{ 'item--pending': !it.offered }" role="row">
-                <span class="item__no" role="cell">{{ it.id }}</span>
-
-                <div class="item__names" role="cell">
-                  <div class="item__client">
-                    <span class="label">В заявке</span>
-                    <span class="item__client-name">{{ it.clientName }}</span>
-                  </div>
-                  <div v-if="it.offered" class="item__offer">
-                    <span class="label label--accent">Предлагаем</span>
-                    <span class="item__offer-name">{{ it.supplierName }}</span>
-                    <span class="item__sku">{{ it.supplierSku }}</span>
-                  </div>
-                  <div v-else class="item__offer item__offer--pending">
-                    <span class="pending-chip">{{ pendingLabel.chip }}</span>
-                    <span class="item__pending-text" v-if="pendingLabel.text">{{ pendingLabel.text }}</span>
-                  </div>
+            <ul class="items" aria-label="Позиции заявки">
+              <li v-for="it in items" :key="it.id" class="item" :class="{ 'item--pending': !it.offered }">
+                <div class="item__top">
+                  <span class="item__no">№ {{ it.id }}</span>
+                  <span v-if="it.offered && it.shippingEta" class="item__eta">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h10v8h-10zM13.5 10.5h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+                    {{ it.shippingEta }}
+                  </span>
+                  <span v-else-if="!it.offered" class="pending-chip">{{ pendingLabel.chip }}</span>
                 </div>
 
-                <span class="item__qty num" role="cell"><span class="m-label">Кол-во</span>{{ formatQty(it.quantity, it.unit) }}</span>
-                <template v-if="it.offered">
-                  <span class="item__price num" role="cell"><span class="m-label">Цена</span>{{ formatMoney(it.unitPriceKopecks) }}</span>
-                  <span class="item__sum num" role="cell"><span class="m-label">Сумма</span>{{ formatMoney(it.lineTotalKopecks) }}</span>
-                  <span class="item__eta" role="cell"><span class="m-label">Отгрузка</span>{{ it.shippingEta || 'уточняется' }}</span>
-                </template>
-                <template v-else>
-                  <span class="item__price num muted" role="cell"><span class="m-label">Цена</span>—</span>
-                  <span class="item__sum num muted" role="cell"><span class="m-label">Сумма</span>не оценено</span>
-                  <span class="item__eta muted" role="cell"><span class="m-label">Отгрузка</span>—</span>
-                </template>
-              </div>
-            </div>
+                <div class="item__client">
+                  <span class="label">В заявке</span>
+                  <span class="item__client-name">{{ it.clientName }}</span>
+                </div>
 
+                <div v-if="it.offered" class="item__offer">
+                  <span class="label label--accent">Предлагаем</span>
+                  <span class="item__offer-name">{{ it.supplierName }}</span>
+                  <span class="item__sku">Артикул {{ it.supplierSku }}</span>
+                </div>
+                <div v-else class="item__offer item__offer--pending">
+                  <span class="item__pending-text">{{ pendingLabel.text || 'Предложения нет' }}</span>
+                </div>
+
+                <div class="item__foot">
+                  <span class="item__calc">
+                    {{ formatQty(it.quantity, it.unit) }}
+                    <template v-if="it.offered"> × {{ formatMoney(it.unitPriceKopecks) }}</template>
+                  </span>
+                  <strong v-if="it.offered" class="item__sum">{{ formatMoney(it.lineTotalKopecks) }}</strong>
+                  <span v-else class="item__sum item__sum--none">не оценено</span>
+                </div>
+              </li>
+            </ul>
             <div class="totals">
               <div class="totals__row">
                 <span>Итого за {{ offeredItems.length }} из {{ items.length }}</span>
