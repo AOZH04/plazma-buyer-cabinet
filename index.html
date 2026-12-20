@@ -171,8 +171,9 @@
 
             <ul class="items" aria-label="Позиции заявки">
               <li v-for="it in items" :key="it.id" class="item" :class="{ 'item--pending': !it.offered }">
+                <span class="item__no" aria-hidden="true">{{ it.id }}</span>
+                <span class="sr-only">Позиция {{ it.id }}.</span>
                 <div class="item__top">
-                  <span class="item__no">№ {{ it.id }}</span>
                   <span v-if="it.offered && it.shippingEta" class="item__eta">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h10v8h-10zM13.5 10.5h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
                     {{ it.shippingEta }}
