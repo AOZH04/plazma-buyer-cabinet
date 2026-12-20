@@ -1,4 +1,4 @@
-import { createApp, ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js';
+import { createApp, ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from '../vendor/vue.esm-browser.prod.js'; // Vue 3.5.13 лежит в репозитории, без внешнего CDN
 import {
   SCENARIOS, PAYMENT_STATUSES, PENDING_ITEM_LABELS,
   findScenario, stepStates, DEFAULT_SCENARIO,
