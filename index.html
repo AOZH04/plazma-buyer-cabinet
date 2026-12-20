@@ -265,13 +265,12 @@
               {{ offeredItems.length }} из {{ items.length }} позиций, без №{{ pendingIds }}
             </div>
 
-            <div class="payment">
-              <span class="pill" :class="'pill--' + payment.tone">{{ payment.title }}</span>
-              <p class="small muted">{{ payment.text }}</p>
-            </div>
+            <span class="pill summary__pay" :class="'pill--' + payment.tone">{{ payment.title }}</span>
+            <p class="small muted payment-note">{{ payment.text }}</p>
 
             <div class="invoice" v-if="invoiceAvailable">
-              <a class="file" :href="INVOICE_URL" target="_blank" rel="noopener" title="Открыть счёт в браузере">
+              <a id="invoice-link" class="file" :href="INVOICE_URL" :download="order.invoice.filename"
+                 :aria-label="'Скачать счёт ' + order.invoice.number + ', PDF, 78 КБ'">
                 <svg class="file__icon" viewBox="0 0 40 48" aria-hidden="true">
                   <path class="file__sheet" d="M4 2h22l10 10v32a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
                   <path class="file__fold" d="M26 2v8a2 2 0 0 0 2 2h8" />
@@ -281,12 +280,11 @@
                 </svg>
                 <span class="file__text">
                   <span class="file__name">Счёт {{ order.invoice.number }}</span>
-                  <span class="file__meta">PDF · 78 КБ · открыть</span>
+                  <span class="file__meta">PDF · 78 КБ</span>
                 </span>
-              </a>
-              <a id="invoice-link" class="btn btn--primary btn--block" :href="INVOICE_URL" :download="order.invoice.filename">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Скачать счёт
+                <span class="file__dl" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+                </span>
               </a>
             </div>
             <div class="invoice" v-else>
