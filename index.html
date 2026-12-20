@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Заявка № 853933 · Кабинет покупателя</title>
   <meta name="description" content="Прототип кабинета покупателя: статус заявки, подобранные товары, счёт.">
   <meta name="theme-color" content="#155e75">
@@ -28,13 +28,10 @@
 <body>
 <div id="app" v-cloak>
 
-  <!-- Демо-панель: переключение состояний заявки для проверки интерфейса -->
+  <!-- Демо-панель: переключение состояний заявки -->
   <aside class="demo" aria-label="Демо-режим">
     <div class="wrap demo__inner">
-      <div class="demo__title">
-        <strong>Демо-режим</strong>
-        <span>Выберите состояние заявки. В реальном кабинете статус обновляется сам.</span>
-      </div>
+      <div class="demo__title">Демо: состояние заявки</div>
       <div class="demo__chips" role="radiogroup" aria-label="Состояние заявки">
         <button v-for="s in SCENARIOS" :key="s.key" type="button" role="radio"
                 class="chip" :class="{ 'chip--active': s.key === scenarioKey }"
@@ -61,22 +58,32 @@
   </header>
 
   <main class="wrap main">
+    <!-- Фоновый декор страницы -->
+    <svg class="decor decor--page" viewBox="0 0 600 300" aria-hidden="true">
+      <path d="M0 220 C120 160 200 280 320 210 S520 120 600 170" />
+      <path d="M0 250 C120 190 200 310 320 240 S520 150 600 200" />
+      <path d="M0 280 C120 220 200 340 320 270 S520 180 600 230" />
+    </svg>
+
     <p v-if="loadError" class="alert alert--error">{{ loadError }}</p>
     <div v-else-if="!order" class="loading">Загружаем заявку…</div>
 
     <template v-else>
-      <nav class="crumbs" aria-label="Навигация">Мои заявки <span aria-hidden="true">/</span> Заявка № {{ order.number }}</nav>
+      <nav class="crumbs" aria-label="Навигация">Мои заявки <span aria-hidden="true">/</span> № {{ order.number }}</nav>
 
       <div class="layout">
         <div class="layout__main">
 
-          <!-- 1. Главное: что происходит и что делать -->
-          <section class="card status" :class="{ 'status--cancelled': scenario.cancelled }" aria-labelledby="status-title">
-            <div class="status__meta">
-              <span>Заявка № {{ order.number }}</span>
-              <span class="dot" aria-hidden="true">•</span>
-              <span>{{ order.totalCount }} {{ plural(order.totalCount, 'позиция', 'позиции', 'позиций') }}</span>
-            </div>
+          <!-- Статус: что происходит и что делать -->
+          <section id="status" class="card status" :class="{ 'status--cancelled': scenario.cancelled }" aria-labelledby="status-title">
+            <svg class="decor decor--dots" viewBox="0 0 132 84" aria-hidden="true">
+              <g><circle v-for="n in 40" :key="n" :cx="6 + ((n - 1) % 10) * 13.333" :cy="6 + Math.floor((n - 1) / 10) * 24" r="2.2" /></g>
+            </svg>
+            <svg class="decor decor--arc" viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="200" cy="0" r="120" /><circle cx="200" cy="0" r="160" /><circle cx="200" cy="0" r="196" />
+            </svg>
+
+            <div class="status__meta">Заявка № {{ order.number }} · {{ order.totalCount }} {{ plural(order.totalCount, 'позиция', 'позиции', 'позиций') }}</div>
             <h1 id="status-title" class="status__title">{{ scenario.headline }}</h1>
             <p class="status__lead">{{ scenario.lead }}</p>
 
@@ -94,7 +101,7 @@
             </div>
             <div v-else-if="!scenario.cancelled" class="noaction">
               <span class="noaction__icon" aria-hidden="true">✓</span>
-              От вас сейчас ничего не требуется
+              От вас ничего не требуется
             </div>
 
             <div class="next">
@@ -103,10 +110,10 @@
             </div>
           </section>
 
-          <!-- 2. Этапы обработки заявки (отдельно от оплаты) -->
+          <!-- Этапы обработки (отдельно от оплаты) -->
           <section class="card" aria-labelledby="steps-title">
             <div class="card__head">
-              <h2 id="steps-title">Обработка заявки</h2>
+              <h2 id="steps-title">Этапы</h2>
               <span class="pill" :class="'pill--' + payment.tone">Оплата: {{ payment.title.toLowerCase() }}</span>
             </div>
             <ol class="steps" :class="{ 'steps--cancelled': scenario.cancelled }">
@@ -119,21 +126,23 @@
                 <span class="step__text">
                   <span class="step__title">{{ s.title }}</span>
                   <span class="step__state" v-if="s.state === 'current'">
-                    <template v-if="s.key === 'matching'">сейчас · подобрано {{ offeredItems.length }} из {{ items.length }}</template>
-                    <template v-else-if="s.key === 'agreement'">сейчас · ждём ваше решение</template>
+                    <template v-if="s.key === 'matching'">сейчас · {{ offeredItems.length }} из {{ items.length }}</template>
+                    <template v-else-if="s.key === 'agreement'">ваше решение</template>
                     <template v-else>сейчас</template>
                   </span>
-                  <span class="step__state" v-else-if="s.state === 'done'">готово</span>
                   <span class="step__state step__state--wait"
                         v-else-if="s.key === 'assembling' && scenario.payment === 'awaiting'">после оплаты</span>
                 </span>
               </li>
             </ol>
-            <p v-if="scenario.cancelled" class="muted small">Заявка отменена, обработка остановлена.</p>
+            <p v-if="scenario.cancelled" class="muted small steps-note">Обработка остановлена.</p>
           </section>
 
-          <!-- 3. Товары -->
-          <section class="card items-card" aria-labelledby="items-title">
+          <!-- Товары -->
+          <section id="items" class="card items-card" aria-labelledby="items-title">
+            <svg class="decor decor--lines" viewBox="0 0 160 40" aria-hidden="true">
+              <path d="M0 8 H160 M20 20 H160 M40 32 H160" />
+            </svg>
             <div class="card__head">
               <h2 id="items-title">Товары</h2>
               <span class="progress-text">Подобрано {{ offeredItems.length }} из {{ items.length }}</span>
@@ -142,17 +151,14 @@
                  :aria-label="'Подобрано ' + offeredItems.length + ' из ' + items.length">
               <span :style="{ width: (offeredItems.length / items.length * 100) + '%' }"></span>
             </div>
-            <p class="items-hint">
-              Для каждой строки показано, что вы запрашивали и какой товар поставщика мы предлагаем.
-              Названия могут отличаться: это один и тот же товар в формулировке поставщика.
-            </p>
+            <p class="items-hint">Названия в заявке и у поставщика могут отличаться — это одна позиция.</p>
 
             <div class="items" role="table" aria-label="Позиции заявки">
               <div class="items__head" role="row">
                 <span role="columnheader">№</span>
-                <span role="columnheader">Ваша позиция и предложение</span>
+                <span role="columnheader">Позиция</span>
                 <span role="columnheader" class="num">Кол-во</span>
-                <span role="columnheader" class="num">Цена за ед.</span>
+                <span role="columnheader" class="num">Цена</span>
                 <span role="columnheader" class="num">Сумма</span>
                 <span role="columnheader">Отгрузка</span>
               </div>
@@ -162,17 +168,17 @@
 
                 <div class="item__names" role="cell">
                   <div class="item__client">
-                    <span class="label">Вы запрашивали</span>
+                    <span class="label">В заявке</span>
                     <span class="item__client-name">{{ it.clientName }}</span>
                   </div>
                   <div v-if="it.offered" class="item__offer">
                     <span class="label label--accent">Предлагаем</span>
                     <span class="item__offer-name">{{ it.supplierName }}</span>
-                    <span class="item__sku">Артикул {{ it.supplierSku }}</span>
+                    <span class="item__sku">{{ it.supplierSku }}</span>
                   </div>
                   <div v-else class="item__offer item__offer--pending">
                     <span class="pending-chip">{{ pendingLabel.chip }}</span>
-                    <span class="item__pending-text">{{ pendingLabel.text }}</span>
+                    <span class="item__pending-text" v-if="pendingLabel.text">{{ pendingLabel.text }}</span>
                   </div>
                 </div>
 
@@ -180,74 +186,79 @@
                 <template v-if="it.offered">
                   <span class="item__price num" role="cell"><span class="m-label">Цена</span>{{ formatMoney(it.unitPriceKopecks) }}</span>
                   <span class="item__sum num" role="cell"><span class="m-label">Сумма</span>{{ formatMoney(it.lineTotalKopecks) }}</span>
-                  <span class="item__eta" role="cell"><span class="m-label">Отгрузка</span>{{ it.shippingEta || 'срок уточняется' }}</span>
+                  <span class="item__eta" role="cell"><span class="m-label">Отгрузка</span>{{ it.shippingEta || 'уточняется' }}</span>
                 </template>
                 <template v-else>
-                  <span class="item__price num muted" role="cell"><span class="m-label">Цена</span>не оценено</span>
+                  <span class="item__price num muted" role="cell"><span class="m-label">Цена</span>—</span>
                   <span class="item__sum num muted" role="cell"><span class="m-label">Сумма</span>не оценено</span>
-                  <span class="item__eta muted" role="cell"><span class="m-label">Отгрузка</span>уточняется</span>
+                  <span class="item__eta muted" role="cell"><span class="m-label">Отгрузка</span>—</span>
                 </template>
               </div>
             </div>
 
             <div class="totals">
               <div class="totals__row">
-                <span>Итого по {{ offeredItems.length }} {{ plural(offeredItems.length, 'оценённой позиции', 'оценённым позициям', 'оценённым позициям') }}</span>
+                <span>Итого за {{ offeredItems.length }} из {{ items.length }}</span>
                 <strong>{{ offeredItems.length ? formatMoney(totalKopecks) : '—' }}</strong>
               </div>
               <p v-if="pendingItems.length && !scenario.cancelled" class="totals__note">
-                <template v-if="scenario.pending === 'separate'">
-                  {{ pendingItems.length }} {{ plural(pendingItems.length, 'позиция не входит', 'позиции не входят', 'позиций не входят') }} в этот счёт.
-                  Её стоимость пришлём отдельным предложением.
-                </template>
-                <template v-else-if="scenario.items === 'none'">
-                  Цены появятся после подбора товаров.
-                </template>
-                <template v-else>
-                  {{ pendingItems.length }} {{ plural(pendingItems.length, 'позиция ещё не оценена', 'позиции ещё не оценены', 'позиций ещё не оценены') }}
-                  и не {{ plural(pendingItems.length, 'входит', 'входят', 'входят') }} в итог и счёт.
-                  После подбора общая сумма заявки увеличится на {{ plural(pendingItems.length, 'её', 'их', 'их') }} стоимость.
-                </template>
+                <template v-if="scenario.items === 'none'">Цены появятся после подбора.</template>
+                <template v-else-if="scenario.pending === 'separate'">№{{ pendingIds }} не входит в этот счёт — пришлём отдельное предложение.</template>
+                <template v-else>№{{ pendingIds }} ещё не оценена и не входит в итог. После подбора сумма заявки вырастет.</template>
               </p>
             </div>
           </section>
         </div>
 
-        <!-- Правая колонка: деньги, счёт, реквизиты -->
+        <!-- Правая колонка: сумма, счёт, реквизиты -->
         <div class="layout__side">
-          <section class="card summary" aria-labelledby="sum-title">
-            <h2 id="sum-title" class="summary__label">
-              <template v-if="scenario.invoice === 'final'">Сумма счёта</template>
-              <template v-else>Сумма заказа</template>
-            </h2>
+          <section id="invoice" class="card summary" aria-labelledby="sum-title">
+            <svg class="decor decor--rings" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="160" cy="0" r="40" /><circle cx="160" cy="0" r="70" /><circle cx="160" cy="0" r="100" /><circle cx="160" cy="0" r="130" />
+            </svg>
+            <h2 id="sum-title" class="summary__label">{{ scenario.invoice === 'final' ? 'Сумма счёта' : 'Сумма заказа' }}</h2>
             <div class="summary__amount" v-if="offeredItems.length">{{ formatMoney(totalKopecks) }}</div>
-            <div class="summary__amount summary__amount--empty" v-else>Появится после подбора</div>
-            <div class="summary__sub" v-if="offeredItems.length">
-              {{ offeredItems.length }} из {{ items.length }} позиций
-              <span v-if="pendingItems.length && !scenario.cancelled" class="pill pill--warning">без позиции №{{ pendingItems.map(i => i.id).join(', ') }}</span>
+            <div class="summary__amount summary__amount--empty" v-else>После подбора</div>
+            <div class="summary__sub" v-if="offeredItems.length && pendingItems.length && !scenario.cancelled">
+              {{ offeredItems.length }} из {{ items.length }} позиций, без №{{ pendingIds }}
             </div>
 
             <div class="payment">
               <span class="pill" :class="'pill--' + payment.tone">{{ payment.title }}</span>
-              <p class="small">{{ payment.text }}</p>
+              <p class="small muted">{{ payment.text }}</p>
             </div>
 
             <div class="invoice" v-if="invoiceAvailable">
+              <a class="file" :href="INVOICE_URL" target="_blank" rel="noopener" title="Открыть счёт в браузере">
+                <svg class="file__icon" viewBox="0 0 40 48" aria-hidden="true">
+                  <path class="file__sheet" d="M4 2h22l10 10v32a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
+                  <path class="file__fold" d="M26 2v8a2 2 0 0 0 2 2h8" />
+                  <path class="file__lines" d="M9 18h14M9 23h18M9 28h10" />
+                  <rect class="file__badge" x="6" y="32" width="28" height="11" rx="2.5" />
+                  <text x="20" y="40.6" text-anchor="middle">PDF</text>
+                </svg>
+                <span class="file__text">
+                  <span class="file__name">Счёт {{ order.invoice.number }}</span>
+                  <span class="file__meta">PDF · 78 КБ · открыть</span>
+                </span>
+              </a>
               <a id="invoice-link" class="btn btn--primary btn--block" :href="INVOICE_URL" :download="order.invoice.filename">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Скачать счёт PDF
+                Скачать счёт
               </a>
-              <a class="invoice__open" :href="INVOICE_URL" target="_blank" rel="noopener">Открыть в браузере</a>
-              <p class="small muted">Счёт № {{ order.invoice.number }} на {{ offeredItems.length }} {{ plural(offeredItems.length, 'позицию', 'позиции', 'позиций') }}. {{ order.invoice.note }}</p>
+              <p class="tiny muted">{{ order.invoice.note }}</p>
             </div>
-            <div class="invoice invoice--none" v-else>
+            <div class="invoice" v-else>
               <button class="btn btn--block" type="button" disabled>Счёт недоступен</button>
             </div>
           </section>
 
-          <section class="card payer" aria-labelledby="payer-title">
+          <section id="payer" class="card payer" aria-labelledby="payer-title">
+            <svg class="decor decor--dots decor--dots-small" viewBox="0 0 66 36" aria-hidden="true">
+              <g><circle v-for="n in 15" :key="n" :cx="4 + ((n - 1) % 5) * 14.5" :cy="4 + Math.floor((n - 1) / 5) * 14" r="2" /></g>
+            </svg>
             <button class="payer__toggle" type="button" @click="payerOpen = !payerOpen" :aria-expanded="payerOpen">
-              <h2 id="payer-title">Покупатель и плательщик</h2>
+              <h2 id="payer-title">Плательщик</h2>
               <span class="payer__chev" aria-hidden="true">▾</span>
             </button>
             <div class="payer__name">{{ order.payer.name }}</div>
@@ -257,12 +268,12 @@
               <div><dt>Адрес</dt><dd>{{ order.payer.address }}</dd></div>
               <div><dt>Email</dt><dd>{{ order.payer.email }}</dd></div>
             </dl>
-            <p class="small muted" v-if="order.payer.isFictional">{{ order.payer.note }}</p>
+            <p class="tiny muted" v-if="order.payer.isFictional">{{ order.payer.note }}</p>
           </section>
 
           <section class="card help">
-            <h2>Есть вопрос по заявке?</h2>
-            <p class="small">Напишите менеджеру и укажите номер заявки {{ order.number }}.</p>
+            <h2>Вопрос по заявке?</h2>
+            <p class="small muted">Укажите номер {{ order.number }}.</p>
             <a class="btn btn--ghost btn--block" :href="'mailto:?subject=' + encodeURIComponent('Заявка № ' + order.number)">Написать менеджеру</a>
           </section>
         </div>
@@ -272,11 +283,26 @@
         Проверка данных: {{ check.problems.join('; ') }}
       </p>
 
-      <footer class="footer">
-        Учебный прототип. Реквизиты и счёт вымышленные, не для реальных платежей.
-      </footer>
+      <footer class="footer">Учебный прототип. Реквизиты и счёт вымышленные.</footer>
     </template>
   </main>
+
+  <!-- Нижняя навигация в стиле приложений -->
+  <nav class="tabbar" v-if="order" aria-label="Разделы заявки">
+    <button v-for="n in NAV" :key="n.id" type="button" class="tabbar__item"
+            :class="{ 'tabbar__item--active': activeSection === n.id }"
+            :aria-current="activeSection === n.id ? 'true' : null"
+            @click="scrollToSection(n.id)">
+      <span class="tabbar__icon" aria-hidden="true">
+        <svg v-if="n.icon === 'status'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <svg v-else-if="n.icon === 'items'" viewBox="0 0 24 24"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg>
+        <svg v-else-if="n.icon === 'invoice'" viewBox="0 0 24 24"><path d="M6 3.5h8.5L18 7v13.5H6z"/><path d="M9 11h6M9 14.5h6M9 18h3"/></svg>
+        <svg v-else viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>
+        <span v-if="navBadge(n.id)" class="tabbar__badge"></span>
+      </span>
+      <span class="tabbar__label">{{ n.label }}</span>
+    </button>
+  </nav>
 </div>
 <noscript><p style="padding:24px;font-family:sans-serif">Для работы кабинета включите JavaScript.</p></noscript>
 </body>
