@@ -253,8 +253,7 @@ p { margin: 0; }
   .demo__inner { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 6px; }
   .demo__chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; margin: 0 -14px; padding-left: 14px; padding-right: 14px; scrollbar-width: none; flex: none; }
   .demo__chips::-webkit-scrollbar { display: none; }
-  .topbar__mail { display: none; }
-  .topbar__name { max-width: 46vw; }
+  .topbar__user { display: none; }
   .status__title { font-size: 23px; max-width: 100%; }
   .decor--dots { width: 92px; height: 60px; top: 12px; right: 10px; opacity: .45; }
   .decor--arc { width: 160px; height: 160px; }
@@ -263,7 +262,7 @@ p { margin: 0; }
   .layout__side { grid-template-columns: 1fr; }
 
   /* Важное (сумма и счёт) сразу под статусом */
-  .layout { display: flex; flex-direction: column; }
+  .layout { display: flex; flex-direction: column; align-items: stretch; }
   .layout__main, .layout__side { display: contents; }
   .status { order: 1; }
   .summary { order: 2; }

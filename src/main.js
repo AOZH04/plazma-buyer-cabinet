@@ -124,18 +124,22 @@ createApp({
       const sections = wide ? NAV.filter((n) => n.id === 'status' || n.id === 'items') : NAV;
       // Активный раздел — последний, чей верх прошёл треть экрана.
       const line = window.innerHeight / 3;
+      // Порядок блоков на телефоне отличается от порядка в разметке,
+      // поэтому берём раздел, чей верх ближе всего сверху к линии.
       let current = sections[0].id;
+      let best = -Infinity;
       for (const n of sections) {
-        const el = document.getElementById(n.id);
-        if (el && el.getBoundingClientRect().top <= line) current = n.id;
+        const top = document.getElementById(n.id)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= line && top > best) { best = top; current = n.id; }
       }
       if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
         // В самом низу страницы подсвечиваем последний видимый раздел.
-        const last = [...sections].reverse().find((n) => {
+        // В самом низу — самый нижний видимый раздел.
+        let lowest = -Infinity;
+        for (const n of sections) {
           const r = document.getElementById(n.id)?.getBoundingClientRect();
-          return r && r.top < window.innerHeight && r.bottom > 0;
-        });
-        if (last) current = last.id;
+          if (r && r.top < window.innerHeight && r.bottom > 0 && r.top > lowest) { lowest = r.top; current = n.id; }
+        }
       }
       activeSection.value = current;
     }
