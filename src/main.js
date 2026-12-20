@@ -146,6 +146,30 @@ createApp({
     onMounted(() => window.addEventListener('scroll', updateActive, { passive: true }));
     onBeforeUnmount(() => window.removeEventListener('scroll', updateActive));
 
+    // Копирование номера заявки в буфер обмена.
+    const copied = ref(false);
+    let copiedTimer = null;
+    async function copyNumber() {
+      const text = order.value.number;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // Запасной вариант для старых браузеров и небезопасного контекста.
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copied.value = true;
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(() => { copied.value = false; }, 2000);
+    }
+
     function go(key) {
       scenarioKey.value = key;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -163,7 +187,7 @@ createApp({
       order, loadError, scenarioKey, scenario, steps, payment, pendingLabel,
       items, offeredItems, pendingItems, pendingIds, totalKopecks, check,
       invoiceAvailable, payerOpen, SCENARIOS, INVOICE_URL,
-      NAV, activeSection, navBadge, scrollToSection,
+      NAV, activeSection, navBadge, scrollToSection, copied, copyNumber,
       formatMoney, formatQty, plural, go, onActionButton,
     };
   },

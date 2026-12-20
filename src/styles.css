@@ -215,7 +215,19 @@ p { margin: 0; }
 .payer__list div { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
 .payer__list dt { color: var(--muted); }
 .payer__list dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.help p { margin: 4px 0 12px; }
+.help p { margin: 4px 0 8px; }
+.copy {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-radius: 12px; background: var(--soft); transition: background .15s;
+}
+.copy:hover { background: var(--accent-soft); }
+.copy:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+.copy__value { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.copy__hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.copy__hint svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.copy--done { background: var(--ok-soft); }
+.copy--done .copy__hint { color: var(--ok); }
 
 .footer { margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; position: relative; }
 
